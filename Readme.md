@@ -22,7 +22,7 @@
 <!-- 👁 Visitor Counter -->
 
 <p align="center">
-  <img src="https://komarev.com/ghpvc/?username=CertifiedCoders&style=flat-square" />
+  <img src="https://komarev.com/ghpvc/?username=Dk-HunterX&style=flat-square" />
 </p>
 
 <h1 align="center">
@@ -30,7 +30,7 @@
 </h1>
 
 <p align="center">
-  <a href="https://t.me/CertifiedCoders">
+  <a href="https://t.me/+PJFhQTIsbdY3YjU1">
     <img src="https://files.catbox.moe/eh780q.jpg" width="600">
   </a>
 </p>
@@ -41,11 +41,11 @@
 
 
 <p align="center">
-  <a href="https://github.com/CertifiedCoders/AnnieXMusic/stargazers"><img src="https://img.shields.io/github/stars/CertifiedCoders/AnnieXMusic?style=flat-square"/></a>
-  <a href="https://github.com/CertifiedCoders/AnnieXMusic/network/members"><img src="https://img.shields.io/github/forks/CertifiedCoders/AnnieXMusic?style=flat-square"/></a>
-  <a href="https://github.com/CertifiedCoders/AnnieXMusic/issues"><img src="https://img.shields.io/github/issues/CertifiedCoders/AnnieXMusic?style=flat-square"/></a>
-  <a href="https://github.com/CertifiedCoders/AnnieXMusic/commits/main"><img src="https://img.shields.io/github/last-commit/CertifiedCoders/AnnieXMusic?style=flat-square"/></a>
-  <a href="https://github.com/CertifiedCoders/AnnieXMusic/actions"><img src="https://img.shields.io/badge/CI-Status-grey?style=flat-square"/></a>
+  <a href="https://github.com/Dk-HunterX/AnnieXMusic/stargazers"><img src="https://img.shields.io/github/stars/Dk-HunterX/AnnieXMusic?style=flat-square"/></a>
+  <a href="https://github.com/Dk-HunterX/AnnieXMusic/network/members"><img src="https://img.shields.io/github/forks/Dk-HunterX/AnnieXMusic?style=flat-square"/></a>
+  <a href="https://github.com/Dk-HunterX/AnnieXMusic/issues"><img src="https://img.shields.io/github/issues/Dk-HunterX/AnnieXMusic?style=flat-square"/></a>
+  <a href="https://github.com/Dk-HunterX/AnnieXMusic/commits/main"><img src="https://img.shields.io/github/last-commit/Dk-HunterX/AnnieXMusic?style=flat-square"/></a>
+  <a href="https://github.com/Dk-HunterX/AnnieXMusic/actions"><img src="https://img.shields.io/badge/CI-Status-grey?style=flat-square"/></a>
 </p>
 
 ## 🌟 What is AnnieXMusic?
@@ -210,7 +210,7 @@ curl -fsSL https://deno.land/install.sh | sh
 source ~/.bashrc
 
 # Step 3: Clone & Setup
-git clone https://github.com/CertifiedCoders/AnnieXMusic
+git clone https://github.com/Dk-HunterX/AnnieXMusic
 cd AnnieXMusic
 tmux new -s Annie
 
@@ -243,7 +243,7 @@ rm -rf AnnieXMusic                # Uninstall bot
 
 ```bash
 ### Step 1: Clone Repo
-git clone https://github.com/CertifiedCoders/AnnieXMusic
+git clone https://github.com/Dk-HunterX/AnnieXMusic
 cd AnnieXMusic
 
 ### Step 2: Create .env File
@@ -275,7 +275,7 @@ docker rmi anniexmusic      # Remove image
 | Platform                | Deploy Link                                                                                                                                                                                               |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 🔑 **Generate Session** | <a href="https://t.me/SessionBuilderbot"><img src="https://img.shields.io/badge/Session%20-Generator-blue?style=for-the-badge&logo=telegram"/></a>                                                    |
-| 🌍 **Heroku Deploy**    | <a href="http://dashboard.heroku.com/new?template=https://github.com/CertifiedCoders/AnnieXMusic"><img src="https://img.shields.io/badge/Deploy%20to-Heroku-purple?style=for-the-badge&logo=heroku"/></a> |
+| 🌍 **Heroku Deploy**    | <a href="http://dashboard.heroku.com/new?template=https://github.com/Dk-HunterX/AnnieXMusic"><img src="https://img.shields.io/badge/Deploy%20to-Heroku-purple?style=for-the-badge&logo=heroku"/></a> |
 
 
 
@@ -283,13 +283,13 @@ docker rmi anniexmusic      # Remove image
 ## 💬 Community & Support
 
 <p align="center">
-  <a href="https://t.me/CertifiedCoders">
+  <a href="https://t.me/+PJFhQTIsbdY3YjU1">
     <img src="https://img.shields.io/badge/Support_Group-Telegram-0088cc?style=for-the-badge&logo=telegram&logoColor=white" />
   </a>
   <a href="https://t.me/CertifiedCodes">
     <img src="https://img.shields.io/badge/Updates_Channel-Telegram-6A5ACD?style=for-the-badge&logo=telegram&logoColor=white" />
   </a>
-  <a href="https://t.me/CertifiedCoder">
+  <a href="https://t.me/Massom_Bacha">
     <img src="https://img.shields.io/badge/Contact_Owner-Telegram-4CAF50?style=for-the-badge&logo=telegram&logoColor=white" />
   </a>
   <a href="https://instagram.com/rajnishthegreat">
@@ -305,4 +305,4 @@ docker rmi anniexmusic      # Remove image
 ### 🔖 Credits
 
 * <b> *sᴩᴇᴄɪᴀʟ ᴛʜᴀɴᴋs ᴛᴏ <a href="https://github.com/AnonymousX1025">ᴀɴᴏɴʏ</a> ғᴏʀ <a href="https://github.com/AnonymousX1025/AnonXMusic">ᴀɴᴏɴxᴍᴜsɪᴄ</a>* </b>
-* <b> *ᴄʀᴀғᴛᴇᴅ ᴡɪᴛʜ ᴘᴀssɪᴏɴ ʙʏ <a href="https://github.com/CertifiedCoders">ᴄᴇʀᴛɪғɪᴇᴅ ᴄᴏᴅᴇʀs</a>* </b>
+* <b> *ᴄʀᴀғᴛᴇᴅ ᴡɪᴛʜ ᴘᴀssɪᴏɴ ʙʏ <a href="https://github.com/Dk-HunterX">ᴄᴇʀᴛɪғɪᴇᴅ ᴄᴏᴅᴇʀs</a>* </b>
