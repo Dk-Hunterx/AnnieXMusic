@@ -1,4 +1,3 @@
-﻿# Authored By Certified Coders © 2025
 import asyncio
 import contextlib
 import json
@@ -213,17 +212,19 @@ class YouTubeAPI:
         except Exception as search_err:
             # yt-dlp treats plain text as a URL unless the ytsearch prefix is used.
             # Keep direct YouTube URLs unchanged; search normal text queries explicitly.
+            is_youtube_url = bool(self._url_pattern.search(prepared_link))
             ytdlp_target = (
                 prepared_link
-                if self._url_pattern.search(prepared_link)
-                else f"ytsearch1:{prepared_link}"
+                if is_youtube_url
+                else f"ytsearch1:{prepared_link.strip()}"
             )
             stdout, stderr = await _exec_proc(
                 "yt-dlp",
                 *(_cookies_args()),
-                "--dump-json",
+                "--dump-single-json",
                 "--no-warnings",
                 "--no-playlist",
+                "--skip-download",
                 ytdlp_target,
             )
 
