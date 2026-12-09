@@ -42,3 +42,8 @@ All music commands, plus:
 @app.on_message(filters.command("help") & ~BANNED_USERS)
 async def help_command(client, message: Message):
     await message.reply_text(HELP_TEXT, disable_web_page_preview=True)
+
+@app.on_callback_query(filters.regex("^open_help$") & ~BANNED_USERS)
+async def open_help_callback(client, query):
+    await query.answer()
+    await query.message.reply_text(HELP_TEXT, disable_web_page_preview=True)
