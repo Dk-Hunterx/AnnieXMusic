@@ -1,4 +1,3 @@
-﻿# Authored By Certified Coders © 2025
 from AnnieXMedia.core.bot import MusicBotClient
 from AnnieXMedia.core.dir import StorageManager
 from AnnieXMedia.core.git import git
@@ -16,12 +15,6 @@ app = MusicBotClient()
 userbot = Userbot()
 
 
-from .platforms import *
+from .platforms import YouTubeAPI
 
-Apple = AppleAPI()
-Carbon = CarbonAPI()
-SoundCloud = SoundAPI()
-Spotify = SpotifyAPI()
-Resso = RessoAPI()
-Telegram = TeleAPI()
 YouTube = YouTubeAPI()
