@@ -201,16 +201,19 @@ def get_final_path_from_info(info: Dict) -> Optional[str]:
 
 
 def download_with_ytdlp_sync(link: str, fmt: str) -> Optional[str]:
+    """Download media with yt-dlp and return the resulting local file."""
     try:
         opts = get_ytdlp_base_opts()
         opts["format"] = fmt
+        # Do not ignore extraction/download errors: they must reach the logger.
+        opts["ignoreerrors"] = False
         with YoutubeDL(opts) as ydl:
-            info = ydl.extract_info(link, download=False)
-            if path := get_final_path_from_info(info):
-                return path
-            ydl.download([link])
+            info = ydl.extract_info(link, download=True)
+            if not info:
+                return None
             return get_final_path_from_info(info)
-    except Exception:
+    except Exception as exc:
+        LOGGER.warning("yt-dlp download failed for %s: %s", link, exc)
         return None
 
 
@@ -279,7 +282,7 @@ async def yt_dlp_download(link: str, type: str, title: str = "") -> Optional[str
         async def run():
             ytdlp_task = asyncio.create_task(
                 run_with_semaphore(
-                    loop.run_in_executor(None, download_with_ytdlp_sync, link, "bestaudio[ext=webm][acodec=opus]")
+                    loop.run_in_executor(None, download_with_ytdlp_sync, link, "bestaudio/best")
                 )
             )
             api_task = asyncio.create_task(api_download_audio(link)) if USE_AUDIO_API else None
@@ -298,7 +301,7 @@ async def yt_dlp_download(link: str, type: str, title: str = "") -> Optional[str
         async def run():
             ytdlp_task = asyncio.create_task(
                 run_with_semaphore(
-                    loop.run_in_executor(None, download_with_ytdlp_sync, link, "(bestvideo[height<=?720][width<=?1280][ext=mp4])+(bestaudio)")
+                    loop.run_in_executor(None, download_with_ytdlp_sync, link, "best[height<=?720][width<=?1280]/best")
                 )
             )
             api_task = asyncio.create_task(api_download_video(link)) if USE_VIDEO_API else None
