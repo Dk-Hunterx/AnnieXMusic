@@ -16,5 +16,14 @@ userbot = Userbot()
 
 
 from .platforms import YouTubeAPI
+from .platforms.Telegram import TeleAPI
 
+
+class _DisabledPlatform:
+    async def valid(self, url):
+        return False
+
+
+Apple = Resso = SoundCloud = Spotify = _DisabledPlatform()
+Telegram = TeleAPI()
 YouTube = YouTubeAPI()
