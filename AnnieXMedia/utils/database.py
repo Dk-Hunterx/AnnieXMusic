@@ -13,6 +13,7 @@ blacklist_chatdb = mongodb.blacklistChat
 blockeddb = mongodb.blockedusers
 chatsdb = mongodb.chats
 channeldb = mongodb.cplaymode
+broadcast_channelsdb = mongodb.broadcast_channels
 countdb = mongodb.upcount
 gbansdb = mongodb.gban
 langdb = mongodb.language
@@ -654,3 +655,20 @@ async def remove_banned_user(user_id: int):
     if not is_gbanned:
         return
     return await blockeddb.delete_one({"user_id": user_id})
+
+
+
+async def get_broadcast_channels() -> list:
+    return await broadcast_channelsdb.find({}).to_list(length=100000)
+
+
+async def add_broadcast_channel(chat_id: int, title: str = ""):
+    await broadcast_channelsdb.update_one(
+        {"chat_id": chat_id},
+        {"$set": {"chat_id": chat_id, "title": title}},
+        upsert=True,
+    )
+
+
+async def remove_broadcast_channel(chat_id: int):
+    await broadcast_channelsdb.delete_one({"chat_id": chat_id})
