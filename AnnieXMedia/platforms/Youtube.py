@@ -211,8 +211,20 @@ class YouTubeAPI:
                     f"for query/URL: '{prepared_link}'"
                 )
         except Exception as search_err:
+            # yt-dlp treats plain text as a URL unless the ytsearch prefix is used.
+            # Keep direct YouTube URLs unchanged; search normal text queries explicitly.
+            ytdlp_target = (
+                prepared_link
+                if self._url_pattern.search(prepared_link)
+                else f"ytsearch1:{prepared_link}"
+            )
             stdout, stderr = await _exec_proc(
-                "yt-dlp", *(_cookies_args()), "--dump-json", "--no-warnings", prepared_link
+                "yt-dlp",
+                *(_cookies_args()),
+                "--dump-json",
+                "--no-warnings",
+                "--no-playlist",
+                ytdlp_target,
             )
 
             def _both_failed(details: str) -> ValueError:
