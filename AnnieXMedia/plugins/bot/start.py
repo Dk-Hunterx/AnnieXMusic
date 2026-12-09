@@ -1,4 +1,4 @@
-﻿# Authored By Certified Coders © 2025
+# Authored By Certified Coders © 2025
 import asyncio
 import random
 import time
@@ -11,14 +11,11 @@ import config
 from AnnieXMedia import app
 from AnnieXMedia.misc import _boot_
 from AnnieXMedia.plugins.sudo.sudoers import sudoers_list
-from AnnieXMedia.utils import bot_sys_stats
 from AnnieXMedia.utils.database import (
     add_served_chat,
     add_served_user,
     blacklisted_chats,
     get_lang,
-    get_served_chats,
-    get_served_users,
     is_banned_user,
     is_on_off,
 )
@@ -26,7 +23,7 @@ from AnnieXMedia.utils.decorators.language import LanguageStart
 from AnnieXMedia.utils.formatters import get_readable_time
 from AnnieXMedia.utils.inline.start import private_panel, start_panel
 from AnnieXMedia.utils.inline.help import first_page
-from config import BANNED_USERS, AYUV, HELP_IMG_URL, START_VIDS, STICKERS
+from config import BANNED_USERS, HELP_IMG_URL, START_VIDS, STICKERS
 from strings import get_string
 
 
@@ -122,21 +119,17 @@ async def start_pm(client, message: Message, _):
             return
 
     out = private_panel(_)
-    sticker_message = await message.reply_sticker(sticker=random.choice(STICKERS))
-    asyncio.create_task(delete_sticker_after_delay(sticker_message, 2))
-
-    served_chats_coro = get_served_chats()
-    served_users_coro = get_served_users()
-    stats_coro = bot_sys_stats()
-    served_chats, served_users, (UP, CPU, RAM, DISK) = await asyncio.gather(
-        served_chats_coro, served_users_coro, stats_coro
+    welcome_text = (
+        f"👋 <b>Hey {message.from_user.mention}, welcome!</b>\n\n"
+        f"I'm <b>{app.mention} 🎵</b>, your personal music bot for Telegram voice chats — "
+        "high-quality audio and video streaming from YouTube, links, or files you send me.\n\n"
+        "🎵 Add me to a group and use <code>/play</code> with a song name or link to get started.\n"
+        "📖 Send <code>/help</code> to see everything I can do."
     )
 
     await message.reply_video(
         random.choice(START_VIDS),
-        caption=random.choice(AYUV).format(
-            message.from_user.mention, app.mention, UP, DISK, CPU, RAM, len(served_users), len(served_chats)
-        ),
+        caption=welcome_text,
         reply_markup=InlineKeyboardMarkup(out),
     )
 
