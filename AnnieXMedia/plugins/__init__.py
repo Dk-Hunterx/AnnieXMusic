@@ -11,6 +11,8 @@ _ALLOWED_MODULES = {
     ".admins.stop",
     ".bot.help",
     ".bot.start",
+    ".misc.broadcast",
+    ".tools.stats",
     ".play.channel",
     ".play.play",
     ".sudo.gban",
