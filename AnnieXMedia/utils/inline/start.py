@@ -1,4 +1,4 @@
-﻿# Authored By Certified Coders © 2025
+# Authored By Certified Coders © 2025
 from pyrogram.types import InlineKeyboardButton
 
 import config
@@ -18,19 +18,30 @@ def start_panel(_):
 
 
 def private_panel(_):
-    buttons = [
+    return [
         [
             InlineKeyboardButton(
-                text=_["S_B_1"],
+                text="➕ Add me to your group",
                 url=f"https://t.me/{app.username}?startgroup=true",
             )
         ],
         [
-            InlineKeyboardButton(text=_["S_B_7"], user_id=config.OWNER_ID),
-            InlineKeyboardButton(text=_["S_B_4"], url=config.SUPPORT_CHAT),
+            InlineKeyboardButton(text="Help", callback_data="open_help"),
         ],
         [
-            InlineKeyboardButton(text=_["S_B_3"], callback_data="open_help"),
+            InlineKeyboardButton(
+                text="Support",
+                url="https://t.me/+PJFhQTIsbdY3YjU1",
+            ),
+            InlineKeyboardButton(
+                text="Update",
+                url="https://t.me/+sEv0qBVqxjc0NDhl",
+            ),
+        ],
+        [
+            InlineKeyboardButton(
+                text="Owner",
+                url="https://t.me/Massom_Bacha",
+            ),
         ],
     ]
-    return buttons
