@@ -262,15 +262,26 @@ class YouTubeAPI:
             or info.get("thumbnails", [{}])[-1].get("url", "")
         ).split("?")[0]
 
+        duration = info.get("duration")
+        if isinstance(duration, (int, float)) and duration >= 0:
+            total_seconds = int(duration)
+            minutes, seconds = divmod(total_seconds, 60)
+            hours, minutes = divmod(minutes, 60)
+            duration_min = (
+                f"{hours}:{minutes:02d}:{seconds:02d}"
+                if hours
+                else f"{minutes}:{seconds:02d}"
+            )
+        elif isinstance(duration, str):
+            duration_min = duration
+        else:
+            duration_min = None
+
         details = {
             "title": info.get("title", ""),
             "link": info.get("webpage_url", prepared_link),
             "vidid": info.get("id", ""),
-            "duration_min": (
-                info.get("duration")
-                if isinstance(info.get("duration"), str)
-                else None
-            ),
+            "duration_min": duration_min,
             "thumb": thumb,
         }
         return details, info.get("id", "")
