@@ -15,6 +15,8 @@ from AnnieXMedia.misc import SUDOERS, mongodb
 from AnnieXMedia.plugins import ALL_MODULES
 from AnnieXMedia.utils.database import (
     get_broadcast_channels,
+    get_banned_users,
+    get_gbanned,
     get_served_chats,
     get_served_users,
     get_sudoers,
@@ -69,6 +71,8 @@ async def handle_show_overview(client, callback_query, _):
     groups = len(await get_served_chats())
     users = len(await get_served_users())
     channels = len(await get_broadcast_channels())
+    banned = len(set(await get_banned_users()) | set(await get_gbanned()))
+    sudo_count = len(await get_sudoers())
     caption = (
         f"<b>{app.mention} statistics</b>\n\n"
         f"<b>Assistants:</b> <code>{len(assistants)}</code>\n"
@@ -104,6 +108,8 @@ async def handle_show_bot_stats(client, callback_query, _):
     groups = len(await get_served_chats())
     users = len(await get_served_users())
     channels = len(await get_broadcast_channels())
+    banned = len(set(await get_banned_users()) | set(await get_gbanned()))
+    sudo_count = len(await get_sudoers())
     caption = (
         f"<b>{app.mention} system statistics</b>\n\n"
         f"<b>Modules:</b> <code>{len(ALL_MODULES)}</code>\n"
