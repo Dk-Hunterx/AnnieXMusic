@@ -1,8 +1,10 @@
-﻿# Authored By Certified Coders © 2025
+# Group-scoped force-play authorization
 from pyrogram import filters
+from pyrogram.enums import ChatMemberStatus
 from pyrogram.types import Message
 
 from AnnieXMedia import app
+from AnnieXMedia.misc import SUDOERS
 from AnnieXMedia.utils import extract_user, int_to_alpha
 from AnnieXMedia.utils.database import (
     delete_authuser,
@@ -10,82 +12,71 @@ from AnnieXMedia.utils.database import (
     get_authuser_names,
     save_authuser,
 )
-from AnnieXMedia.utils.decorators import AdminActual, language
-from AnnieXMedia.utils.inline import close_markup
-from config import BANNED_USERS, adminlist
+from config import BANNED_USERS
+
+
+async def _is_group_admin(chat_id: int, user_id: int) -> bool:
+    if user_id in SUDOERS:
+        return True
+    try:
+        member = await app.get_chat_member(chat_id, user_id)
+        return member.status in (ChatMemberStatus.OWNER, ChatMemberStatus.ADMINISTRATOR)
+    except Exception:
+        return False
 
 
 @app.on_message(filters.command("auth") & filters.group & ~BANNED_USERS)
-@AdminActual
-async def auth(client, message: Message, _):
-    if not message.reply_to_message:
-        if len(message.command) != 2:
-            return await message.reply_text(_["general_1"])
-    user = await extract_user(message)
+async def auth(client, message: Message):
+    if not await _is_group_admin(message.chat.id, message.from_user.id):
+        return await message.reply_text("Only group admins can authorize users.")
+    if not message.reply_to_message and len(message.command) != 2:
+        return await message.reply_text("Reply to a user or use /auth USER_ID.")
+    try:
+        user = await extract_user(message)
+    except Exception:
+        return await message.reply_text("User not found. Reply to their message or provide a valid ID.")
     token = await int_to_alpha(user.id)
-    _check = await get_authuser_names(message.chat.id)
-    count = len(_check)
-    if int(count) == 25:
-        return await message.reply_text(_["auth_1"])
-    if token not in _check:
-        assis = {
-            "auth_user_id": user.id,
-            "auth_name": user.first_name,
-            "admin_id": message.from_user.id,
-            "admin_name": message.from_user.first_name,
-        }
-        get = adminlist.get(message.chat.id)
-        if get:
-            if user.id not in get:
-                get.append(user.id)
-        await save_authuser(message.chat.id, token, assis)
-        return await message.reply_text(_["auth_2"].format(user.mention))
-    else:
-        return await message.reply_text(_["auth_3"].format(user.mention))
+    current = await get_authuser_names(message.chat.id) or []
+    if token in current:
+        return await message.reply_text(f"{user.mention} is already authorized in this group.")
+    if len(current) >= 25:
+        return await message.reply_text("This group has reached the 25-user authorization limit.")
+    await save_authuser(message.chat.id, token, {
+        "auth_user_id": user.id,
+        "auth_name": user.first_name,
+        "admin_id": message.from_user.id,
+        "admin_name": message.from_user.first_name,
+    })
+    await message.reply_text(f"{user.mention} can now use force-play in this group.")
 
 
 @app.on_message(filters.command("unauth") & filters.group & ~BANNED_USERS)
-@AdminActual
-async def unauthusers(client, message: Message, _):
-    if not message.reply_to_message:
-        if len(message.command) != 2:
-            return await message.reply_text(_["general_1"])
-    user = await extract_user(message)
+async def unauth(client, message: Message):
+    if not await _is_group_admin(message.chat.id, message.from_user.id):
+        return await message.reply_text("Only group admins can revoke authorization.")
+    if not message.reply_to_message and len(message.command) != 2:
+        return await message.reply_text("Reply to a user or use /unauth USER_ID.")
+    try:
+        user = await extract_user(message)
+    except Exception:
+        return await message.reply_text("User not found.")
     token = await int_to_alpha(user.id)
     deleted = await delete_authuser(message.chat.id, token)
-    get = adminlist.get(message.chat.id)
-    if get:
-        if user.id in get:
-            get.remove(user.id)
     if deleted:
-        return await message.reply_text(_["auth_4"].format(user.mention))
-    else:
-        return await message.reply_text(_["auth_5"].format(user.mention))
+        return await message.reply_text(f"{user.mention} is no longer authorized in this group.")
+    return await message.reply_text(f"{user.mention} was not authorized in this group.")
 
 
-@app.on_message(
-    filters.command(["authlist", "authusers"]) & filters.group & ~BANNED_USERS
-)
-@language
-async def authusers(client, message: Message, _):
-    _wtf = await get_authuser_names(message.chat.id)
-    if not _wtf:
-        return await message.reply_text(_["setting_4"])
-    else:
-        j = 0
-        mystic = await message.reply_text(_["auth_6"])
-        text = _["auth_7"].format(message.chat.title)
-        for umm in _wtf:
-            _umm = await get_authuser(message.chat.id, umm)
-            user_id = _umm["auth_user_id"]
-            admin_id = _umm["admin_id"]
-            admin_name = _umm["admin_name"]
-            try:
-                user = (await app.get_users(user_id)).first_name
-                j += 1
-            except:
-                continue
-            text += f"{j}➤ {user}[<code>{user_id}</code>]\n"
-            text += f"   {_['auth_8']} {admin_name}[<code>{admin_id}</code>]\n\n"
-        await mystic.edit_text(text, reply_markup=close_markup(_))
-    
+@app.on_message(filters.command(["authlist", "authusers"]) & filters.group & ~BANNED_USERS)
+async def authlist(client, message: Message):
+    if not await _is_group_admin(message.chat.id, message.from_user.id):
+        return await message.reply_text("Only group admins can view this list.")
+    tokens = await get_authuser_names(message.chat.id) or []
+    if not tokens:
+        return await message.reply_text("No users are authorized in this group.")
+    lines = ["**Authorized force-play users:**"]
+    for token in tokens:
+        record = await get_authuser(message.chat.id, token)
+        if record:
+            lines.append(f"• {record.get('auth_name', 'User')} — `{record.get('auth_user_id')}`")
+    await message.reply_text("\n".join(lines))
