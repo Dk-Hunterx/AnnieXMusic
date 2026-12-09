@@ -4,6 +4,10 @@ from pathlib import Path
 
 _ALLOWED_MODULES = {
     ".admins.auth",
+    ".admins.loop",
+    ".admins.pause",
+    ".admins.resume",
+    ".admins.shuffle",
     ".admins.callback",
     ".admins.seek",
     ".admins.skip",
@@ -11,8 +15,12 @@ _ALLOWED_MODULES = {
     ".admins.stop",
     ".bot.help",
     ".bot.start",
+    ".bot.repo",
     ".misc.broadcast",
     ".tools.stats",
+    ".tools.active",
+    ".tools.queue",
+    ".tools.ping",
     ".play.channel",
     ".play.play",
     ".sudo.gban",
