@@ -186,7 +186,6 @@ async def welcome(client, message: Message):
                             f"https://t.me/{app.username}?start=sudolist",
                             config.SUPPORT_CHAT,
                         ),
-                        disable_web_page_preview=True,
                     )
                     return await app.leave_chat(message.chat.id)
 
