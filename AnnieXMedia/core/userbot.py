@@ -68,7 +68,9 @@ class Userbot:
             return
 
         try:
-            await client.start()
+            # PyTgCalls starts this shared client first; start only if needed.
+            if not client.is_connected:
+                await client.start()
             for group in GROUPS_TO_JOIN:
                 try:
                     await client.join_chat(group)
