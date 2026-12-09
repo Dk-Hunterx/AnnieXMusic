@@ -6,6 +6,10 @@ on:
     branches:
       - Master
 
+concurrency:
+  group: anniex-music-bot
+  cancel-in-progress: true
+
 jobs:
   run-bot:
     runs-on: ubuntu-latest
