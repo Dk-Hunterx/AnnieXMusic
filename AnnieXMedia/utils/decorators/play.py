@@ -1,4 +1,4 @@
-﻿# Authored By Certified Coders © 2025
+# Authored By Certified Coders © 2025
 import asyncio
 
 from pyrogram.enums import ChatMemberStatus
@@ -107,7 +107,6 @@ def PlayWrapper(command):
             is_admin = message.from_user.id in admins
             if not is_admin:
                 try:
-                    from pyrogram.enums import ChatMemberStatus
                     member = await app.get_chat_member(message.chat.id, message.from_user.id)
                     is_admin = member.status in (
                         ChatMemberStatus.OWNER,
