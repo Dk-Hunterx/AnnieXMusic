@@ -9,7 +9,7 @@ from pytgcalls.exceptions import NoActiveGroupCall
 
 import config
 from config import AYU, BANNED_USERS, lyrical
-from AnnieXMedia import Telegram, YouTube, app
+from AnnieXMedia import Apple, Resso, SoundCloud, Spotify, Telegram, YouTube, app
 from AnnieXMedia.core.call import StreamController
 from AnnieXMedia.utils import seconds_to_min, time_to_seconds
 from AnnieXMedia.utils.channelplay import get_channeplayCB
