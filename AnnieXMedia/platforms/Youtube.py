@@ -241,10 +241,19 @@ class YouTubeAPI:
 
             try:
                 info = json.loads(stdout.decode())
-            except json.JSONDecodeError as json_err:
-                raw = stdout.decode()[:400]
+                # yt-dlp search results are returned as a playlist-like object
+                # containing entries, while direct video URLs return one video.
+                if isinstance(info, dict) and info.get("entries") is not None:
+                    info = next(
+                        (entry for entry in info["entries"] if isinstance(entry, dict)),
+                        None,
+                    )
+                if not isinstance(info, dict) or not info.get("id"):
+                    raise ValueError("yt-dlp returned no playable YouTube result")
+            except (json.JSONDecodeError, ValueError, TypeError) as json_err:
+                raw = stdout.decode(errors="replace")[:400]
                 raise _both_failed(
-                    f"  2. yt-dlp JSON error: {json_err}\n"
+                    f"  2. yt-dlp result error: {json_err}\n"
                     f"     Raw: {raw}..."
                 ) from json_err
 
