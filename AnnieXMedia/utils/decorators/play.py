@@ -15,6 +15,7 @@ from config import PLAYLIST_IMG_URL, SUPPORT_CHAT, adminlist
 from strings import get_string
 from AnnieXMedia import YouTube, app
 from AnnieXMedia.misc import SUDOERS
+from AnnieXMedia.utils import int_to_alpha
 from AnnieXMedia.utils.database import (
     get_assistant,
     get_cmode,
@@ -23,6 +24,7 @@ from AnnieXMedia.utils.database import (
     get_playtype,
     is_active_chat,
     is_maintenance,
+    get_authuser_names,
 )
 from AnnieXMedia.utils.inline import botplaylist_markup
 
@@ -96,14 +98,30 @@ def PlayWrapper(command):
             channel = None
 
         playmode = await get_playmode(message.chat.id)
-        playty = await get_playtype(message.chat.id)
-        if playty != "Everyone":
-            if message.from_user.id not in SUDOERS:
-                admins = adminlist.get(message.chat.id)
-                if not admins:
-                    return await message.reply_text(_["admin_13"])
-                elif message.from_user.id not in admins:
-                    return await message.reply_text(_["play_4"])
+
+        # Force-play is reserved for group admins, sudo users, and users
+        # explicitly authorized in this group with /auth.
+        is_forceplay = message.command[0].lower().endswith("force")
+        if is_forceplay and message.from_user.id not in SUDOERS:
+            admins = adminlist.get(message.chat.id) or []
+            is_admin = message.from_user.id in admins
+            if not is_admin:
+                try:
+                    from pyrogram.enums import ChatMemberStatus
+                    member = await app.get_chat_member(message.chat.id, message.from_user.id)
+                    is_admin = member.status in (
+                        ChatMemberStatus.OWNER,
+                        ChatMemberStatus.ADMINISTRATOR,
+                    )
+                except Exception:
+                    is_admin = False
+            if not is_admin:
+                token = await int_to_alpha(message.from_user.id)
+                authorized = await get_authuser_names(message.chat.id)
+                if token not in (authorized or []):
+                    return await message.reply_text(
+                        "Only group admins and users authorized with /auth can use force-play."
+                    )
 
         if message.command[0][0] == "v":
             video = True
