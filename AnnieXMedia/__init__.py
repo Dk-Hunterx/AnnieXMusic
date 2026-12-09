@@ -24,6 +24,15 @@ class _DisabledPlatform:
         return False
 
 
+class _DisabledCarbon:
+    async def generate(self, *args, **kwargs):
+        import config
+        return config.PLAYLIST_IMG_URL
+
+
+# Compatibility objects keep legacy imports safe; non-YouTube providers
+# are disabled and never used to resolve or stream music.
 Apple = Resso = SoundCloud = Spotify = _DisabledPlatform()
+Carbon = _DisabledCarbon()
 Telegram = TeleAPI()
 YouTube = YouTubeAPI()
