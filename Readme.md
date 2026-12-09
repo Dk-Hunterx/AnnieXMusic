@@ -51,7 +51,7 @@
 ## 🌟 What is AnnieXMusic?
 
 **AnnieXMusic** is a modern Telegram bot that streams **high-quality music** into group voice chats.
-Powered by **Pyrogram + PyTgCalls**, it supports multiple platforms like **YouTube, Spotify, Apple Music, SoundCloud, Resso, and more**.
+Powered by **Pyrogram + PyTgCalls**, it supports multiple platforms like **YouTube**.
 It also includes **basic group management features** for convenience.
 
 ## 🚀 Features
@@ -65,7 +65,7 @@ It also includes **basic group management features** for convenience.
 | 🌟 Feature                | 🔎 Description                              |
 | ------------------------- | ------------------------------------------- |
 | 🎶 HQ Music Streaming     | Lag‑free HD audio in group voice chats      |
-| 🌐 Multi‑Platform Sources | YouTube, Spotify, Apple Music, Resso, etc.  |
+| 🎵 Music Source | YouTube search, links, and playlists |
 | 👮 Group Management Tools | Promote/demote, mute/kick, etc.     |
 | ⚡ Fast Setup              | One‑click Heroku, VPS, or Docker deployment |
 | 🔄 Auto Config            | Quick setup script with pre‑checks          |
@@ -286,7 +286,7 @@ docker rmi anniexmusic      # Remove image
   <a href="https://t.me/+PJFhQTIsbdY3YjU1">
     <img src="https://img.shields.io/badge/Support_Group-Telegram-0088cc?style=for-the-badge&logo=telegram&logoColor=white" />
   </a>
-  <a href="https://t.me/CertifiedCodes">
+  <a href="https://t.me/+sEv0qBVqxjc0NDhl">
     <img src="https://img.shields.io/badge/Updates_Channel-Telegram-6A5ACD?style=for-the-badge&logo=telegram&logoColor=white" />
   </a>
   <a href="https://t.me/Massom_Bacha">
@@ -305,4 +305,4 @@ docker rmi anniexmusic      # Remove image
 ### 🔖 Credits
 
 * <b> *sᴩᴇᴄɪᴀʟ ᴛʜᴀɴᴋs ᴛᴏ <a href="https://github.com/AnonymousX1025">ᴀɴᴏɴʏ</a> ғᴏʀ <a href="https://github.com/AnonymousX1025/AnonXMusic">ᴀɴᴏɴxᴍᴜsɪᴄ</a>* </b>
-* <b> *ᴄʀᴀғᴛᴇᴅ ᴡɪᴛʜ ᴘᴀssɪᴏɴ ʙʏ <a href="https://github.com/Dk-HunterX">ᴄᴇʀᴛɪғɪᴇᴅ ᴄᴏᴅᴇʀs</a>* </b>
+* <b>Maintained by the repository owner.</b>
