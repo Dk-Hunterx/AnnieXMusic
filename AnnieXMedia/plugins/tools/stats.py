@@ -1,4 +1,3 @@
-﻿# Authored By Certified Coders © 2025
 import platform
 from sys import version as pyver
 
@@ -14,7 +13,12 @@ from AnnieXMedia import app
 from AnnieXMedia.core.userbot import assistants
 from AnnieXMedia.misc import SUDOERS, mongodb
 from AnnieXMedia.plugins import ALL_MODULES
-from AnnieXMedia.utils.database import get_served_chats, get_served_users, get_sudoers
+from AnnieXMedia.utils.database import (
+    get_broadcast_channels,
+    get_served_chats,
+    get_served_users,
+    get_sudoers,
+)
 from AnnieXMedia.utils.decorators.language import language, languageCB
 from AnnieXMedia.utils.inline.stats import (
     build_stats_keyboard,
@@ -37,11 +41,11 @@ async def _edit_media_or_reply_with_video(cbq, caption: str, reply_markup):
 @app.on_message(filters.command(["stats", "gstats"]) & ~BANNED_USERS)
 @language
 async def open_stats(client, message: Message, _):
-    is_sudo = message.from_user and (message.from_user.id in SUDOERS)
+    is_sudo = bool(message.from_user and message.from_user.id in SUDOERS)
     keyboard = build_stats_keyboard(_, is_sudo)
     await message.reply_video(
         video=config.STATS_VID_URL,
-        caption=_["gstats_2"].format(app.mention),
+        caption=_[ "gstats_2" ].format(app.mention),
         reply_markup=keyboard,
     )
 
@@ -49,10 +53,10 @@ async def open_stats(client, message: Message, _):
 @app.on_callback_query(filters.regex(f"^{StatsCallbacks.BACK}$") & ~BANNED_USERS)
 @languageCB
 async def handle_back_to_stats(client, callback_query, _):
-    is_sudo = callback_query.from_user and (callback_query.from_user.id in SUDOERS)
+    is_sudo = callback_query.from_user.id in SUDOERS
     keyboard = build_stats_keyboard(_, is_sudo)
     await callback_query.edit_message_text(
-        text=_["gstats_2"].format(app.mention), reply_markup=keyboard
+        text=_[ "gstats_2" ].format(app.mention), reply_markup=keyboard
     )
 
 
@@ -62,18 +66,20 @@ async def handle_show_overview(client, callback_query, _):
     await callback_query.answer()
     back_keyboard = build_back_keyboard(_)
     await callback_query.edit_message_text(_["gstats_1"].format(app.mention))
-    served_chats = len(await get_served_chats())
-    served_users = len(await get_served_users())
-    caption = _["gstats_3"].format(
-        app.mention,
-        len(assistants),
-        len(BANNED_USERS),
-        served_chats,
-        served_users,
-        len(ALL_MODULES),
-        len(SUDOERS),
-        config.AUTO_LEAVING_ASSISTANT,
-        config.DURATION_LIMIT_MIN,
+    groups = len(await get_served_chats())
+    users = len(await get_served_users())
+    channels = len(await get_broadcast_channels())
+    caption = (
+        f"<b>{app.mention} statistics</b>\n\n"
+        f"<b>Assistants:</b> <code>{len(assistants)}</code>\n"
+        f"<b>Groups:</b> <code>{groups}</code>\n"
+        f"<b>Users:</b> <code>{users}</code>\n"
+        f"<b>Channels:</b> <code>{channels}</code>\n"
+        f"<b>Blocked users:</b> <code>{len(BANNED_USERS)}</code>\n"
+        f"<b>Loaded modules:</b> <code>{len(ALL_MODULES)}</code>\n"
+        f"<b>Sudo users:</b> <code>{len(SUDOERS)}</code>\n"
+        f"<b>Auto-leave assistants:</b> <code>{config.AUTO_LEAVING_ASSISTANT}</code>\n"
+        f"<b>Play duration limit:</b> <code>{config.DURATION_LIMIT_MIN} minutes</code>"
     )
     await _edit_media_or_reply_with_video(callback_query, caption, back_keyboard)
 
@@ -84,54 +90,39 @@ async def handle_show_bot_stats(client, callback_query, _):
     if callback_query.from_user.id not in SUDOERS:
         return await callback_query.answer(_["gstats_4"], show_alert=True)
     back_keyboard = build_back_keyboard(_)
-    try:
-        await callback_query.answer()
-    except Exception:
-        pass
+    await callback_query.answer()
     await callback_query.edit_message_text(_["gstats_1"].format(app.mention))
-    physical_cores = psutil.cpu_count(logical=False)
-    total_cores = psutil.cpu_count(logical=True)
-    ram_total_gb = f"{round(psutil.virtual_memory().total / (1024.0 ** 3))} ɢʙ"
-    try:
-        freq_current = psutil.cpu_freq().current
-        if freq_current >= 1000:
-            cpu_freq = f"{round(freq_current / 1000, 2)}ɢʜᴢ"
-        else:
-            cpu_freq = f"{round(freq_current, 2)}ᴍʜᴢ"
-    except Exception:
-        cpu_freq = "ғᴀɪʟᴇᴅ ᴛᴏ ғᴇᴛᴄʜ"
+
+    memory = psutil.virtual_memory()
     disk = psutil.disk_usage("/")
-    disk_total = str(disk.total / (1024.0 ** 3))[:4]
-    disk_used = str(disk.used / (1024.0 ** 3))[:4]
-    disk_free = str(disk.free / (1024.0 ** 3))[:4]
+    try:
+        freq = psutil.cpu_freq()
+        cpu_freq = f"{freq.current:.0f} MHz" if freq else "Unavailable"
+    except Exception:
+        cpu_freq = "Unavailable"
     db_stats = await mongodb.command("dbstats")
-    data_size_kb = str(db_stats["dataSize"] / 1024)[:6]
-    storage_kb = db_stats["storageSize"] / 1024
-    collections = db_stats["collections"]
-    objects = db_stats["objects"]
-    served_chats = len(await get_served_chats())
-    served_users = len(await get_served_users())
-    caption = _["gstats_5"].format(
-        app.mention,
-        len(ALL_MODULES),
-        platform.system(),
-        ram_total_gb,
-        physical_cores,
-        total_cores,
-        cpu_freq,
-        pyver.split()[0],
-        pyrover,
-        pytgver,
-        disk_total,
-        disk_used,
-        disk_free,
-        served_chats,
-        served_users,
-        len(BANNED_USERS),
-        len(await get_sudoers()),
-        data_size_kb,
-        storage_kb,
-        collections,
-        objects,
+    groups = len(await get_served_chats())
+    users = len(await get_served_users())
+    channels = len(await get_broadcast_channels())
+    caption = (
+        f"<b>{app.mention} system statistics</b>\n\n"
+        f"<b>Modules:</b> <code>{len(ALL_MODULES)}</code>\n"
+        f"<b>Platform:</b> <code>{platform.system()}</code>\n"
+        f"<b>RAM total / used:</b> <code>{memory.total / 1024**3:.2f} / {memory.used / 1024**3:.2f} GiB</code>\n"
+        f"<b>CPU cores:</b> <code>{psutil.cpu_count(logical=False)} physical / {psutil.cpu_count(logical=True)} logical</code>\n"
+        f"<b>CPU frequency:</b> <code>{cpu_freq}</code>\n"
+        f"<b>Python:</b> <code>{pyver.split()[0]}</code>\n"
+        f"<b>Pyrogram:</b> <code>{pyrover}</code>\n"
+        f"<b>PyTgCalls:</b> <code>{pytgver}</code>\n"
+        f"<b>Disk total / used / free:</b> <code>{disk.total / 1024**3:.2f} / {disk.used / 1024**3:.2f} / {disk.free / 1024**3:.2f} GiB</code>\n\n"
+        f"<b>Groups:</b> <code>{groups}</code>\n"
+        f"<b>Users:</b> <code>{users}</code>\n"
+        f"<b>Channels:</b> <code>{channels}</code>\n"
+        f"<b>Blocked users:</b> <code>{len(BANNED_USERS)}</code>\n"
+        f"<b>Sudo users:</b> <code>{len(await get_sudoers())}</code>\n\n"
+        f"<b>DB data size:</b> <code>{db_stats['dataSize'] / 1024**2:.2f} MB</code>\n"
+        f"<b>DB storage:</b> <code>{db_stats['storageSize'] / 1024**2:.2f} MB</code>\n"
+        f"<b>DB collections:</b> <code>{db_stats['collections']}</code>\n"
+        f"<b>DB documents:</b> <code>{db_stats['objects']}</code>"
     )
     await _edit_media_or_reply_with_video(callback_query, caption, back_keyboard)
