@@ -1,5 +1,5 @@
-# Load only the music bot's user-facing modules and required callbacks.
-# Other plugin source files are kept in the repository but are not activated.
+# Load only requested music commands, basic playback controls, and sudo global-ban tools.
+# Unlisted plugin source files remain in the repository but are not imported.
 from pathlib import Path
 
 _ALLOWED_MODULES = {
@@ -8,25 +8,21 @@ _ALLOWED_MODULES = {
     ".admins.pause",
     ".admins.resume",
     ".admins.seek",
-    ".admins.shuffle",
     ".admins.skip",
     ".admins.speed",
     ".admins.stop",
-    ".admins.vcinfo",
     ".bot.help",
     ".bot.start",
     ".play.channel",
-    ".play.live",
     ".play.play",
-    ".play.playmode",
     ".sudo.gban",
 }
 
+_ROOT = Path(__file__).parent
 ALL_MODULES = sorted(
-    "." + str(path.relative_to(Path(__file__).parent)).replace("/", ".")[:-3]
-    for path in Path(__file__).parent.glob("*/*.py")
+    "." + str(path.relative_to(_ROOT)).replace("/", ".")[:-3]
+    for path in _ROOT.glob("*/*.py")
     if path.name != "__init__.py"
-    and "." + str(path.relative_to(Path(__file__).parent)).replace("/", ".")[:-3]
-    in _ALLOWED_MODULES
+    and "." + str(path.relative_to(_ROOT)).replace("/", ".")[:-3] in _ALLOWED_MODULES
 )
 __all__ = ALL_MODULES + ["ALL_MODULES"]
