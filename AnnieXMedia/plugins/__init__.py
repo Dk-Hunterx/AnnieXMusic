@@ -5,8 +5,6 @@ from pathlib import Path
 _ALLOWED_MODULES = {
     ".admins.auth",
     ".admins.callback",
-    ".admins.pause",
-    ".admins.resume",
     ".admins.seek",
     ".admins.skip",
     ".admins.speed",
