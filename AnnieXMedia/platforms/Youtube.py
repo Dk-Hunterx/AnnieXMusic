@@ -417,21 +417,15 @@ class YouTubeAPI:
                     return stream_url, None
                 return None, None
 
-            if await is_on_off(1):
-                p = await yt_dlp_download(link, type="video", title=await self.title(link))
-                return (p, True) if p else (None, None)
-
-            stdout, _ = await _exec_proc(
-                "yt-dlp",
-                *(_cookies_args()),
-                "-g",
-                "-f",
-                "best[height<=?720][width<=?1280]",
+            # Use a downloaded local file for regular videos. Temporary
+            # googlevideo URLs can expire or fail PyTgCalls' media probing,
+            # causing NoVideoSourceFound during voice-chat startup.
+            p = await yt_dlp_download(
                 link,
+                type="video",
+                title=await self.title(link),
             )
-            if stdout:
-                return stdout.decode().split("\n")[0], None
-            return None, None
+            return (p, True) if p else (None, None)
 
         p = await yt_dlp_download(link, type="audio", title=await self.title(link))
         return (p, True) if p else (None, None)
