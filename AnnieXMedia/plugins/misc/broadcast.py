@@ -46,9 +46,9 @@ async def _broadcast(message, text, include_users, include_channels, pin_mode):
     if IS_BROADCASTING:
         return await message.reply_text("A broadcast is already running.")
     IS_BROADCASTING = True
-    status = await message.reply_text("Broadcast started. Please wait...")
     counts = {"groups": [0, 0], "users": [0, 0], "channels": [0, 0]}
     try:
+        status = await message.reply_text("Broadcast started. Please wait...")
         for item in await get_served_chats():
             target = int(item["chat_id"])
             counts["groups"][1] += 1
@@ -97,7 +97,7 @@ async def _broadcast(message, text, include_users, include_channels, pin_mode):
 async def remember_broadcast_channel(client, message):
     try:
         member = await app.get_chat_member(message.chat.id, app.id)
-        if str(member.status).lower().endswith("administrator"):
+        if str(member.status).lower().endswith(("administrator", "owner")):
             await add_broadcast_channel(message.chat.id, message.chat.title or "")
     except Exception:
         pass
@@ -124,3 +124,80 @@ async def full_broadcast(client, message):
             "Options: -pin, -pinloud"
         )
     await _broadcast(message, text, True, True, pin_mode)
+
+
+@app.on_message(filters.command("addchannel") & SUDOERS)
+async def add_channel_command(client, message):
+    if len(message.command) < 2:
+        return await message.reply_text("Usage: /addchannel <channel username or ID>")
+    try:
+        chat = await app.get_chat(message.command[1])
+        member = await app.get_chat_member(chat.id, app.id)
+        status = str(member.status).lower()
+        if not (status.endswith("administrator") or status.endswith("owner")):
+            return await message.reply_text("I must be an administrator in that channel.")
+        privileges = getattr(member, "privileges", None)
+        if privileges and not getattr(privileges, "can_post_messages", False):
+            return await message.reply_text("I need permission to post messages in that channel.")
+        await add_broadcast_channel(chat.id, chat.title or "")
+        await message.reply_text(f"Added channel: <b>{chat.title}</b> (<code>{chat.id}</code>)")
+    except Exception as exc:
+        await message.reply_text(f"Could not add channel: {type(exc).__name__}")
+
+
+@app.on_message(filters.command("delchannel") & SUDOERS)
+async def delete_channel_command(client, message):
+    if len(message.command) < 2:
+        return await message.reply_text("Usage: /delchannel <channel username or ID>")
+    try:
+        chat = await app.get_chat(message.command[1])
+        await remove_broadcast_channel(chat.id)
+        await message.reply_text(f"Removed channel: <b>{chat.title}</b>")
+    except Exception as exc:
+        await message.reply_text(f"Could not remove channel: {type(exc).__name__}")
+
+
+@app.on_message(filters.command("channels") & SUDOERS)
+async def list_channels_command(client, message):
+    channels = await get_broadcast_channels()
+    if not channels:
+        return await message.reply_text("No broadcast channels registered. Use /addchannel <channel>.")
+    lines = []
+    for item in channels:
+        try:
+            chat = await app.get_chat(int(item["chat_id"]))
+            link = f"https://t.me/{chat.username}" if chat.username else getattr(chat, "invite_link", None)
+            title = f'<a href="{link}">{chat.title}</a>' if link else chat.title
+            lines.append(f"{len(lines)+1}. {title} — <code>{chat.id}</code>")
+        except Exception:
+            lines.append(f"{len(lines)+1}. <code>{item['chat_id']}</code> (unavailable)")
+    output = "<b>Registered broadcast channels</b>\n\n" + "\n".join(lines)
+    for start in range(0, len(output), 3800):
+        await message.reply_text(output[start:start+3800], disable_web_page_preview=True)
+
+
+@app.on_message(filters.command("chatlist") & SUDOERS)
+async def chat_list_command(client, message):
+    groups = await get_served_chats()
+    channels = await get_broadcast_channels()
+    lines = ["<b>Registered groups</b>"]
+    for item in groups:
+        try:
+            chat = await app.get_chat(int(item["chat_id"]))
+            link = f"https://t.me/{chat.username}" if chat.username else getattr(chat, "invite_link", None)
+            title = f'<a href="{link}">{chat.title}</a>' if link else chat.title
+            lines.append(f"{len(lines)}. {title} — <code>{chat.id}</code>")
+        except Exception:
+            lines.append(f"{len(lines)}. <code>{item['chat_id']}</code> (unavailable)")
+    lines.append("\n<b>Registered channels</b>")
+    for item in channels:
+        try:
+            chat = await app.get_chat(int(item["chat_id"]))
+            link = f"https://t.me/{chat.username}" if chat.username else getattr(chat, "invite_link", None)
+            title = f'<a href="{link}">{chat.title}</a>' if link else chat.title
+            lines.append(f"{len(lines)}. {title} — <code>{chat.id}</code>")
+        except Exception:
+            lines.append(f"{len(lines)}. <code>{item['chat_id']}</code> (unavailable)")
+    output = "\n".join(lines)
+    for start in range(0, len(output), 3800):
+        await message.reply_text(output[start:start+3800], disable_web_page_preview=True)
